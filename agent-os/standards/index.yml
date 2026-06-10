@@ -1,0 +1,9 @@
+# Agent OS Standards Index
+
+spring-batch:
+  reusable-module:
+    description: AutoConfiguration pattern for reusable Spring Batch starter modules
+  domain-contracts:
+    description: Domain interfaces and immutable records, isolated from Spring
+  batch-assembly:
+    description: Job/Step wiring rules, CompositeItemWriter, SQL hints, async GCP write

@@ -7,3 +7,13 @@ CREATE TABLE if not exists fourniture
     fournisseur VARCHAR(255)   NOT NULL,
     treated     BOOLEAN default false
 );
+
+-- Création de la table BlobRecord
+CREATE TABLE IF NOT EXISTS blob_record
+(
+    id            SERIAL PRIMARY KEY,
+    name          VARCHAR(255) NOT NULL,
+    bucket_name   VARCHAR(255) NOT NULL,
+    generation    BIGINT,
+    fourniture_id INTEGER      NOT NULL REFERENCES fourniture (id)
+);

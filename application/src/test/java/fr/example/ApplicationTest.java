@@ -35,6 +35,8 @@ import com.google.cloud.storage.Storage;
 
 import fr.example.config.ProducerConfig;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBatchTest
@@ -56,6 +58,9 @@ public class ApplicationTest {
     @Autowired
     private Storage storage;
 
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
     @Value("${batch-kafka.reader.topic}")
     private String topic;
 
@@ -64,6 +69,8 @@ public class ApplicationTest {
 
     @BeforeEach
     void init() {
+        jdbcTemplate.execute("DELETE FROM blob_record");
+        jdbcTemplate.execute("DELETE FROM fourniture");
         storage.list(bucketName)
                 .streamAll()
                 .forEach(Blob::delete);
@@ -98,6 +105,10 @@ public class ApplicationTest {
                 .extracting(Stream::toList)
                 .asInstanceOf(InstanceOfAssertFactories.list(Blob.class))
                 .hasSize(4);
+
+        var blobRecordCount = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM blob_record", Integer.class);
+        assertThat(blobRecordCount).isEqualTo(4);
     }
 
     private List<Commande> buildCommandes() {
