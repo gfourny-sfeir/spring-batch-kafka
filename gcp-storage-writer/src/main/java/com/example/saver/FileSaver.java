@@ -32,7 +32,6 @@ public class FileSaver {
                     maxDelayExpression = "${batch-storage.writer.retry-write.max-delay}"),
             retryFor = StorageException.class)
     public BlobId save(@Nonnull Supplier<byte[]> content, @Nonnull String fileName, @Nonnull Consumer<BlobInfo.Builder> blobInfoBuilder) {
-        allNotNull(content, fileName, blobInfoBuilder);
 
         var builder = BlobInfo.newBuilder(properties.bucketName(), fileName);
 
