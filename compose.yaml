@@ -53,13 +53,14 @@ services:
 
   ### Emulateur de GCP Storage https://github.com/fsouza/fake-gcs-server
   appro-storage:
-    image: fsouza/fake-gcs-server
-    command: [ "-scheme", "both", "-data", "/data" ]
+    image: fsouza/fake-gcs-server:latest
+    command: [ "-scheme", "http", "-data", "/storage" ]
+    environment:
+      - FAKE_GCS_PUBLIC_HOST=localhost
     volumes:
       - ./storage:/storage # Le dossier contenu dans le répertoire storage sur l'environnement local sera le nom et le contenu du bucket
     ports:
       - "4443:4443"
-      - "8000:8000"
     healthcheck:
       test: echo OK || exit 1
       start_period: 3s

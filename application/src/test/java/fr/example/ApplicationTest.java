@@ -3,8 +3,10 @@ package fr.example;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import org.apache.kafka.clients.producer.ProducerRecord;
+import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,9 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import com.example.model.Commande;
 import com.example.model.Fournisseur;
 import com.example.model.Fourniture;
+import com.google.api.gax.paging.Page;
+import com.google.cloud.storage.Blob;
+import com.google.cloud.storage.Storage;
 
 import fr.example.config.ProducerConfig;
 
@@ -48,11 +53,21 @@ public class ApplicationTest {
     @Autowired
     private KafkaTemplate<String, Commande> kafkaTemplate;
 
+    @Autowired
+    private Storage storage;
+
     @Value("${batch-kafka.reader.topic}")
     private String topic;
 
+    @Value("${batch-storage.writer.bucket-name}")
+    private String bucketName;
+
     @BeforeEach
     void init() {
+        storage.list(bucketName)
+                .streamAll()
+                .forEach(Blob::delete);
+
         final var commandes = buildCommandes();
         commandes.forEach(commande -> {
             var producerRecord = new ProducerRecord<>(topic, UUID.randomUUID().toString(), commande);
@@ -75,6 +90,14 @@ public class ApplicationTest {
                 .isEqualTo(ExitStatus.COMPLETED);
 
         assertThat(output).contains("Mise à jour des éléments traités");
+
+        assertThat(storage)
+                .extracting(it -> it.list(bucketName))
+                .isNotNull()
+                .extracting(Page::streamAll)
+                .extracting(Stream::toList)
+                .asInstanceOf(InstanceOfAssertFactories.list(Blob.class))
+                .hasSize(4);
     }
 
     private List<Commande> buildCommandes() {

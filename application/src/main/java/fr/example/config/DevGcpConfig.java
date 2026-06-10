@@ -16,7 +16,7 @@ public class DevGcpConfig {
         return StorageOptions.newBuilder()
                 .setCredentials(NoCredentials.getInstance())
                 .setProjectId(projectIdProvider.getProjectId())
-                .setHost("http://storage:8000")
+                .setHost("http://localhost:4443")
                 .build()
                 .getService();
     }
